@@ -12,7 +12,7 @@ class AudioEngine:
         # ORIGINALITY CONTROL
         # -------------------------
 
-        self.originality_threshold = 0.75
+        self.originality_threshold = 0.85
 
         # -------------------------
         # AUDIO SOURCE
@@ -73,11 +73,11 @@ class AudioEngine:
 
         # fast rise
         if target > current:
-            smoothing = 0.18
+            smoothing = 0.08
 
         # slow fall
         else:
-            smoothing = 0.04
+            smoothing = 0.01
 
         return current + (
             target - current
@@ -157,14 +157,53 @@ class AudioEngine:
         # APPLY PARAMETERS
         # -------------------------
 
-        self.player.mul = self.current_volume
+        if (
+            self.last_volume is None or
+            abs(self.last_volume - self.current_volume) > 0.01
+        ):
 
-        self.filter.freq = self.current_filter
+            self.player.mul = self.current_volume
+            self.last_volume = self.current_volume
 
-        self.distortion.drive = (
-            self.current_distortion
-        )
 
-        self.reverb.bal = (
-            self.current_reverb
-        )
+        if (
+            self.last_filter is None or
+            abs(self.last_filter - self.current_filter) > 5
+        ):
+
+            self.filter.freq = self.current_filter
+            self.last_filter = self.current_filter
+
+
+        if (
+            self.last_distortion is None or
+            abs(
+                self.last_distortion -
+                self.current_distortion
+            ) > 0.01
+        ):
+
+            self.distortion.drive = (
+                self.current_distortion
+            )
+
+            self.last_distortion = (
+                self.current_distortion
+            )
+
+
+        if (
+            self.last_reverb is None or
+            abs(
+                self.last_reverb -
+                self.current_reverb
+            ) > 0.01
+        ):
+
+            self.reverb.bal = (
+                self.current_reverb
+            )
+
+            self.last_reverb = (
+                self.current_reverb
+            )
